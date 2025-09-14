@@ -66,8 +66,10 @@ def get_nvcc_cuda_version(cuda_dir: str) -> Version:
     nvcc_cuda_version = parse(output[release_idx].split(",")[0])
     return nvcc_cuda_version
 
-# Iterate over all GPUs on the current machine. Also you can modify this part to specify the architecture if you want to build for specific GPU architectures.
-compute_capabilities = set()
+# Iterate over all GPUs on the current machine. Also you can put architecture with env: TORCH_CUDA_ARCH_LIST="8.9;8.6;8.0;9.0+PTX" to support additional GPU architectures.
+arch_list = os.getenv("TORCH_CUDA_ARCH_LIST", "").split(";")
+compute_capabilities = set(arch_list)
+
 device_count = torch.cuda.device_count()
 for i in range(device_count):
     major, minor = torch.cuda.get_device_capability(i)
